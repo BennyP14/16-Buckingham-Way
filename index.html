@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Garden</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gd: #1a2e1a; --gm: #2d4a2d; --gl: #4a7c4a; --gp: #e8f0e8; --gmist: #f4f7f4;
+  --am: #b8721a; --ap: #fdf3e7; --amm: #e8901a;
+  --rs: #b83232; --rp: #fdecea; --bp: #e8f0fb; --bm: #2e6aa0;
+  --tp: #1a2e1a; --ts: #4a5e4a; --tm: #7a8e7a;
+  --bd: #d0dcd0; --bl: #e4ece4; --bg: #f4f7f4; --wh: #ffffff;
+  --sh: 0 1px 3px rgba(26,46,26,.07); --shm: 0 4px 16px rgba(26,46,26,.10);
+  --r: 10px; --rl: 16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tp);min-height:100vh;font-size:15px}
+.header{background:var(--gd);padding:1rem 1.25rem 0;position:sticky;top:0;z-index:100}
+.ht{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.at{font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-weight:400}
+.hbs{display:flex;gap:5px}
+.hb{background:rgba(255,255,255,.12);border:none;border-radius:7px;color:#fff;padding:5px 10px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;transition:background .15s;white-space:nowrap}
+.hb:hover{background:rgba(255,255,255,.2)}
+.gtabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.gtabs::-webkit-scrollbar{display:none}
+.gt{padding:7px 14px 11px;border:none;background:transparent;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:5px}
+.gt.act{color:#fff;border-bottom-color:#7ec87e}
+.gt:hover:not(.act){color:rgba(255,255,255,.8)}
+.gtc{background:rgba(255,255,255,.13);border-radius:20px;padding:1px 6px;font-size:11px;font-weight:400}
+.gt.act .gtc{background:rgba(126,200,126,.25)}
+.gta{padding:7px 11px 11px;border:none;background:transparent;color:rgba(255,255,255,.35);font-size:18px;cursor:pointer;transition:color .15s;line-height:1}
+.gta:hover{color:rgba(255,255,255,.7)}
+.layout{display:flex;align-items:flex-start;max-width:1100px;margin:0 auto}
+.main{padding:1.1rem 1.1rem 5rem;flex:1;min-width:0}
+.sidebar{width:276px;flex-shrink:0;padding:1.1rem 1.1rem 1.1rem 0;position:sticky;top:58px;max-height:calc(100vh - 58px);overflow-y:auto;display:none}
+@media(min-width:860px){.sidebar{display:block}}
+.sb-card{background:var(--wh);border:1px solid var(--bl);border-radius:var(--rl);overflow:hidden}
+.sb-head{padding:12px 14px 10px;border-bottom:1px solid var(--bl);display:flex;align-items:center;justify-content:space-between}
+.sb-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:400}
+.sb-meta{font-size:11px;color:var(--tm)}
+.sb-body{padding:4px 0}
+.sb-task{display:flex;align-items:flex-start;gap:9px;padding:8px 14px;border-bottom:1px solid var(--bl)}
+.sb-task:last-child{border-bottom:none}
+.sb-task.done{opacity:.4}
+.sb-task.done .sb-action{text-decoration:line-through}
+.sb-cb{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--bd);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:var(--wh)}
+.sb-cb.ck{background:var(--gm);border-color:var(--gm)}
+.sb-cb.ck::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+.sb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.sb-info{flex:1;min-width:0}
+.sb-plant{font-size:12px;font-weight:500;color:var(--tp);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-action{font-size:11px;color:var(--ts);line-height:1.4}
+.sb-empty{padding:1rem 14px;font-size:12px;color:var(--tm);text-align:center;line-height:1.5}
+.sb-footer{padding:8px 14px;border-top:1px solid var(--bl);display:flex;justify-content:space-between;align-items:center}
+.sb-clr{background:none;border:none;font-size:11px;color:var(--tm);cursor:pointer;font-family:inherit;padding:0}
+.sb-clr:hover{color:var(--gl)}
+.sb-prog{font-size:11px;color:var(--tm)}
+.fab{position:fixed;bottom:20px;right:20px;background:var(--gm);color:#fff;border:none;border-radius:50px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;box-shadow:0 4px 12px rgba(26,46,26,.3);z-index:150;display:flex;align-items:center;gap:7px;transition:background .15s}
+.fab:hover{background:var(--gl)}
+@media(min-width:860px){.fab{display:none!important}}
+.mob-panel{position:fixed;bottom:0;left:0;right:0;background:var(--wh);border-radius:20px 20px 0 0;box-shadow:0 -4px 20px rgba(26,46,26,.15);z-index:160;padding:1rem 1rem 2rem;max-height:72vh;overflow-y:auto;transform:translateY(100%);transition:transform .25s ease;pointer-events:none}
+.mob-panel.open{transform:translateY(0);pointer-events:all}
+.mob-ov{position:fixed;inset:0;background:rgba(10,20,10,.35);z-index:155;display:none}
+.mob-ov.open{display:block}
+.mob-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mob-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:400}
+.mob-x{background:none;border:none;font-size:18px;cursor:pointer;color:var(--tm);padding:0}
+.mob-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--bl)}
+.mob-row:last-child{border-bottom:none}
+.mob-row.done{opacity:.4}
+.mob-row.done .mob-action{text-decoration:line-through}
+.bc{display:flex;align-items:center;gap:6px;margin-bottom:1rem;font-size:13px;color:var(--tm)}
+.bcb{background:none;border:none;color:var(--gl);cursor:pointer;font-family:inherit;font-size:13px;padding:0;font-weight:500}
+.bcb:hover{text-decoration:underline}
+.wbar{background:var(--wh);border:1px solid var(--bl);border-radius:var(--r);padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ts)}
+.wbar.frost{background:var(--bp);border-color:#b0c8e8;color:var(--bm)}
+.wbar.drought{background:var(--ap);border-color:#e8c87a}
+.wi{font-size:18px;flex-shrink:0}
+.wt{flex:1;line-height:1.4}
+.ms{margin-bottom:1.1rem}
+.mhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.mtt{font-family:'Playfair Display',serif;font-size:16px;font-weight:400}
+.mb{background:var(--gp);color:var(--gm);font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px}
+.mtl{display:flex;flex-direction:column;gap:6px}
+.mt{background:var(--wh);border:1px solid var(--bl);border-radius:var(--r);padding:9px 13px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:border-color .15s}
+.mt:hover{border-color:var(--gl)}
+.md{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.dp{background:#e07030}.df{background:#3a9e3a}.dpr{background:var(--bm)}.dw{background:#4a8ab0}.dt{background:#8a7a5a}.dc{background:#c07820}
+.bcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:1.1rem}
+.bc2{background:var(--wh);border:1px solid var(--bl);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:all .18s;box-shadow:var(--sh)}
+.bc2:hover{border-color:var(--gl);box-shadow:var(--shm);transform:translateY(-1px)}
+.bth{height:90px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--gp);overflow:hidden}
+.bt{background:var(--gp);overflow:hidden}
+.bt img{width:100%;height:100%;object-fit:cover}
+.btp{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--gl)}
+.bcb2{padding:10px 12px}
+.bcn{font-family:'Playfair Display',serif;font-size:15px;font-weight:400;margin-bottom:3px}
+.bcm{font-size:12px;color:var(--tm);display:flex;align-items:center;gap:7px}
+.wd{width:7px;height:7px;border-radius:50%;background:var(--amm);display:inline-block}
+.abc{background:var(--wh);border:1.5px dashed var(--bd);border-radius:var(--rl);min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;color:var(--tm);font-size:13px;transition:all .15s}
+.abc:hover{border-color:var(--gl);color:var(--gl);background:var(--gmist)}
+.ai{font-size:22px;line-height:1}
+.bvh{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.bvt{font-family:'Playfair Display',serif;font-size:20px;font-weight:400}
+.bva{display:flex;gap:6px}
+.sb{background:none;border:1px solid var(--bd);border-radius:7px;color:var(--ts);font-size:12px;padding:5px 10px;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap}
+.sb:hover{border-color:var(--gl);color:var(--gl)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:1.1rem}
+.pc{background:var(--wh);border:1px solid var(--bl);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:all .18s;box-shadow:var(--sh);position:relative}
+.pc:hover{border-color:var(--gl);transform:translateY(-1px);box-shadow:var(--shm)}
+.pci{width:100%;height:95px;background:var(--gp);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;position:relative}
+.pci img{width:100%;height:100%;object-fit:cover}
+.pcb{padding:9px 10px}
+.pcn{font-size:13px;font-weight:500;margin-bottom:1px;line-height:1.3}
+.pcl{font-size:11px;color:var(--tm);font-style:italic;margin-bottom:6px;line-height:1.3}
+.pts{display:flex;flex-wrap:wrap;gap:3px}
+.pt{font-size:10px;padding:2px 6px;border-radius:20px}
+.pt-sun{background:#fdf0dc;color:#a06020}.pt-part{background:#e8f0fb;color:#2e6aa0}.pt-shade{background:#e4f2ea;color:#2a6e42}
+.pt-warn{background:#fdf0dc;color:#a06020;font-weight:500}.pt-unk{background:#f0ede8;color:#6e6458}.pt-st{background:var(--gp);color:var(--gm)}
+.wb2{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:2}
+.wbf{background:var(--bp)}.wbd{background:var(--ap)}
+.apc{background:var(--wh);border:1.5px dashed var(--bd);border-radius:var(--rl);min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;color:var(--tm);font-size:12px;transition:all .15s}
+.apc:hover{border-color:var(--gl);color:var(--gl);background:var(--gmist)}
+.pp{background:var(--wh);border:1px solid var(--bl);border-radius:var(--rl);padding:1rem 1.1rem;margin-bottom:1.1rem}
+.pph{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.ppt{font-family:'Playfair Display',serif;font-size:15px;font-weight:400}
+.ppr{background:none;border:none;color:var(--gl);cursor:pointer;font-size:12px;font-family:inherit;padding:0}
+.pps{display:flex;flex-direction:column;gap:8px}
+.psi{background:var(--gmist);border-radius:var(--r);padding:9px 12px}
+.psn{font-size:13px;font-weight:500;margin-bottom:2px}
+.psl{font-size:11px;color:var(--tm);font-style:italic;margin-bottom:4px}
+.psr{font-size:12px;color:var(--ts);line-height:1.4}
+.pl{font-size:13px;color:var(--tm);text-align:center;padding:.5rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cm{background:var(--wh);border:1px solid var(--bl);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .15s}
+.cm:hover{border-color:var(--gl)}
+.cm.cur{border-color:var(--gl);box-shadow:0 0 0 2px rgba(74,124,74,.15)}
+.cmh{padding:8px 11px;display:flex;align-items:center;justify-content:space-between}
+.cmn{font-size:13px;font-weight:500}
+.cmc{font-size:11px;color:var(--tm)}
+.cm.cur .cmn{color:var(--gl)}
+.cmt{padding:0 11px 8px;display:none}
+.cm.op .cmt{display:block}
+.cti{font-size:11px;color:var(--ts);padding:4px 0;display:flex;gap:5px;align-items:flex-start;line-height:1.4;border-top:1px solid var(--bl);margin-top:2px;padding-top:4px}
+.ctp{font-weight:500;color:var(--tp);min-width:70px;flex-shrink:0}
+.cbd{display:flex;gap:2px;padding:0 11px 8px}
+.cdot{width:5px;height:5px;border-radius:50%;background:var(--gl)}
+.cdot.am{background:var(--amm)}
+.cem{font-size:11px;color:var(--tm);padding:4px 0}
+.ov{position:fixed;inset:0;background:rgba(10,20,10,.5);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.ov.op{display:flex}
+.sh2{background:var(--wh);border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:93vh;overflow-y:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.si{width:100%;height:210px;background:var(--gp);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.sip{font-size:52px;color:var(--gl)}
+.sil{position:absolute;inset:0;background:var(--gp);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--tm)}
+.sc{position:absolute;top:11px;right:11px;background:rgba(255,255,255,.9);border:none;border-radius:50%;width:30px;height:30px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.sb2{padding:1.1rem 1.1rem 2rem}
+.sn{font-family:'Playfair Display',serif;font-size:22px;font-weight:500;margin-bottom:2px}
+.sl{font-size:13px;color:var(--tm);font-style:italic;margin-bottom:11px}
+.sm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.sbt{font-size:12px;background:var(--gp);color:var(--gm);padding:3px 9px;border-radius:20px;font-weight:500}
+.mvb{font-size:12px;background:none;border:1px solid var(--bd);color:var(--ts);padding:3px 9px;border-radius:20px;cursor:pointer;font-family:inherit;transition:all .15s}
+.mvb:hover{border-color:var(--gl);color:var(--gl)}
+.sr{display:flex;gap:5px;margin-bottom:12px}
+.stb{flex:1;padding:6px 4px;border:1px solid var(--bd);border-radius:7px;background:var(--wh);font-family:inherit;font-size:11px;color:var(--tm);cursor:pointer;text-align:center;transition:all .15s;font-weight:500}
+.stb.act{background:var(--gp);border-color:var(--gl);color:var(--gm)}
+.ab{border-radius:var(--r);padding:9px 12px;font-size:13px;margin-bottom:10px;line-height:1.5}
+.aw{background:var(--ap);color:#7a4f1a;border-left:3px solid var(--am)}
+.am2{background:var(--gp);color:var(--gm);border-left:3px solid var(--gl)}
+.au{background:#f0ede8;color:#5a5040;border-left:3px solid #b0a080}
+.af{background:var(--bp);color:var(--bm);border-left:3px solid #7ab0d8}
+.ad{background:var(--ap);color:#7a4f1a;border-left:3px solid var(--amm)}
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ci{background:var(--bg);border-radius:var(--r);padding:9px 11px;border:1px solid var(--bl)}
+.cl{font-size:10px;font-weight:500;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.cv{font-size:13px;line-height:1.5}
+.ci.full{grid-column:1/-1}
+.st{font-family:'Playfair Display',serif;font-size:15px;font-weight:400;margin-bottom:9px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bl)}
+.pr{background:var(--bg);border-radius:var(--r);padding:9px 11px;margin-bottom:7px;border:1px solid var(--bl)}
+.prn{font-size:13px;font-weight:500;margin-bottom:2px}
+.prl{font-size:11px;color:var(--tm);font-style:italic;margin-bottom:4px}
+.prr{font-size:12px;color:var(--ts);line-height:1.4}
+.les{display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
+.le{background:var(--bg);border-radius:var(--r);padding:9px 11px;border:1px solid var(--bl);display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.lt{font-size:13px;flex:1;line-height:1.5}
+.ld{font-size:11px;color:var(--tm);white-space:nowrap}
+.ldl{background:none;border:none;color:var(--tm);cursor:pointer;font-size:13px;padding:0;flex-shrink:0}
+.lf{display:flex;gap:7px}
+.li{flex:1;border:1px solid var(--bd);border-radius:var(--r);padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--tp);background:var(--wh);outline:none}
+.li:focus{border-color:var(--gl)}
+.ls{background:var(--gm);color:#fff;border:none;border-radius:var(--r);padding:8px 13px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.ls:hover{background:var(--gl)}
+.sas{display:flex;gap:7px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bl);flex-wrap:wrap}
+.acb{flex:1;padding:8px 12px;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;font-weight:500;border:1px solid var(--bd);background:var(--wh);color:var(--ts);transition:all .15s;text-align:center}
+.acb:hover{border-color:var(--gl);color:var(--gl)}
+.acb.dng:hover{border-color:var(--rs);color:var(--rs);background:var(--rp)}
+.mo{position:fixed;inset:0;background:rgba(10,20,10,.5);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem}
+.mo.op{display:flex}
+.md2{background:var(--wh);border-radius:var(--rl);padding:1.4rem;width:100%;max-width:430px;animation:fi .18s ease}
+@keyframes fi{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.mdt{font-family:'Playfair Display',serif;font-size:18px;font-weight:500;margin-bottom:3px}
+.mds{font-size:13px;color:var(--tm);margin-bottom:1.1rem}
+.fg{margin-bottom:11px}
+.fl{font-size:12px;font-weight:500;color:var(--ts);margin-bottom:4px;display:block}
+.fi2,.fs,.fta{width:100%;border:1px solid var(--bd);border-radius:var(--r);padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--tp);background:var(--wh);outline:none;transition:border-color .15s}
+.fi2:focus,.fs:focus,.fta:focus{border-color:var(--gl)}
+.fta{resize:vertical;min-height:75px}
+.mas{display:flex;gap:7px;justify-content:flex-end;margin-top:1.1rem}
+.bca{padding:7px 14px;border:1px solid var(--bd);border-radius:var(--r);background:var(--wh);color:var(--ts);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer}
+.bok{padding:7px 18px;border:none;border-radius:var(--r);background:var(--gm);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;font-weight:500;transition:background .15s}
+.bok:hover{background:var(--gl)}
+.bok:disabled{background:var(--bd);color:var(--tm);cursor:not-allowed}
+.mvl{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.mvo{padding:9px 13px;border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;font-size:13px;background:var(--wh);transition:all .15s;text-align:left;font-family:inherit}
+.mvo:hover{border-color:var(--gl);background:var(--gmist)}
+.mvo.cur{background:var(--gp);border-color:var(--gl);color:var(--gm);font-weight:500}
+.sp{display:inline-block;width:14px;height:14px;border:2px solid var(--bd);border-top-color:var(--gl);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stl{font-size:12px;color:var(--tm);padding:6px 0;display:none}
+.sw{display:flex;align-items:center;background:var(--wh);border:1px solid var(--bd);border-radius:var(--r);padding:0 11px;margin-bottom:1rem;gap:7px}
+.si2{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--tp);padding:9px 0;background:transparent}
+.si2::placeholder{color:var(--tm)}
+.scl{background:none;border:none;color:var(--tm);cursor:pointer;font-size:14px;display:none}
+.emp{text-align:center;padding:2.5rem 1rem;color:var(--tm)}
+.empi{font-size:44px;margin-bottom:10px}
+.empt{font-family:'Playfair Display',serif;font-size:17px;color:var(--ts);margin-bottom:5px}
+@media(max-width:480px){.cg2{grid-template-columns:1fr}.pg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.cg{grid-template-columns:repeat(2,1fr)}.bcs{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="ht">
+    <div class="at">My Garden</div>
+    <div class="hbs">
+      <button class="hb" onclick="showView('calendar')" id="cal-btn">📅 Calendar</button>
+      <button class="hb" onclick="openApiKeyModal()" id="key-btn">🔑 Key</button>
+      <button class="hb" onclick="openAddPlant()">+ Plant</button>
+    </div>
+  </div>
+  <div class="gtabs" id="gtabs"></div>
+</div>
+<div class="layout">
+<div class="main" id="main"></div>
+<div class="sidebar" id="sidebar"></div>
+</div>
+
+<!-- Mobile FAB + panel -->
+<button class="fab" id="fab" onclick="openMobTasks()">📋 <span id="fab-label">Tasks</span></button>
+<div class="mob-ov" id="mob-ov" onclick="closeMobTasks()"></div>
+<div class="mob-panel" id="mob-panel">
+  <div class="mob-head">
+    <div class="mob-title" id="mob-panel-title">This month</div>
+    <button class="mob-x" onclick="closeMobTasks()">✕</button>
+  </div>
+  <div id="mob-tasks-body"></div>
+</div>
+
+<!-- Detail -->
+<div class="ov" id="ov" onclick="handleOvClick(event)"><div class="sh2" id="sh"></div></div>
+
+<!-- Add plant -->
+<div class="mo" id="m-ap">
+  <div class="md2">
+    <div class="mdt">Add a plant</div>
+    <div class="mds">Type the name and I'll fill in the care details</div>
+    <div class="fg"><label class="fl">Plant name</label><input class="fi2" id="i-pn" placeholder="e.g. Lavender, Japanese Maple..." /></div>
+    <div class="fg"><label class="fl">Garden</label><select class="fs" id="i-pg" onchange="refreshBeds()"></select></div>
+    <div class="fg"><label class="fl">Bed</label><select class="fs" id="i-pb"></select></div>
+    <div class="fg"><label class="fl">Growth stage</label><select class="fs" id="i-ps"><option value="newly-planted">Newly planted</option><option value="establishing">Establishing</option><option value="mature" selected>Mature</option></select></div>
+    <div class="stl" id="ap-st"></div>
+    <div class="mas"><button class="bca" onclick="closeM('m-ap')">Cancel</button><button class="bok" id="ap-btn" onclick="submitAddPlant()">Look up care details</button></div>
+  </div>
+</div>
+
+<!-- Add bed -->
+<div class="mo" id="m-ab">
+  <div class="md2">
+    <div class="mdt">Add a bed</div>
+    <div class="fg"><label class="fl">Bed name</label><input class="fi2" id="i-bn" placeholder="e.g. Back border, Patio pots..." /></div>
+    <div class="fg"><label class="fl">Garden</label><select class="fs" id="i-bg"></select></div>
+    <div class="mas"><button class="bca" onclick="closeM('m-ab')">Cancel</button><button class="bok" onclick="submitAddBed()">Add bed</button></div>
+  </div>
+</div>
+
+<!-- Add garden -->
+<div class="mo" id="m-ag">
+  <div class="md2">
+    <div class="mdt">Add a garden</div>
+    <div class="fg"><label class="fl">Name</label><input class="fi2" id="i-gn" placeholder="e.g. Back garden, Patio..." /></div>
+    <div class="mas"><button class="bca" onclick="closeM('m-ag')">Cancel</button><button class="bok" onclick="submitAddGarden()">Add garden</button></div>
+  </div>
+</div>
+
+<!-- Move -->
+<div class="mo" id="m-mv">
+  <div class="md2">
+    <div class="mdt">Move plant</div>
+    <div class="mds" id="mv-sub"></div>
+    <div class="mvl" id="mv-list"></div>
+    <div class="mas"><button class="bca" onclick="closeM('m-mv')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- API key -->
+<div class="mo" id="m-key">
+  <div class="md2">
+    <div class="mdt">Connect to Claude</div>
+    <div class="mds">Paste your Anthropic API key to enable AI features — plant lookup and pairing suggestions. Stored locally in this browser only.</div>
+    <div class="fg"><label class="fl">API key</label><input class="fi2" id="i-key" type="password" placeholder="sk-ant-..." autocomplete="off" /></div>
+    <div style="font-size:12px;color:var(--tm);margin-bottom:4px">Get yours at <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--gl)">console.anthropic.com/keys</a></div>
+    <div class="stl" id="key-st" style="display:none"></div>
+    <div class="mas"><button class="bca" onclick="closeM('m-key')">Cancel</button><button class="bok" onclick="saveApiKey()">Save key</button></div>
+  </div>
+</div>
+
+<script>
+const SK='garden_v6', AK='garden_api_key';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const NM=MONTHS[new Date().getMonth()], NI=new Date().getMonth();
+
+// Monthly calendar — 1-indexed months, only genuine actions
+const CAL={
+  1:{3:'Feed with balanced fertiliser',6:'Prune after flowering — cut a third of older stems',7:'Prune if not done in June'},
+  2:{3:'Feed with general balanced fertiliser',5:'Prune after flowering — shorten flowered shoots',6:'Prune if not done in May'},
+  3:{2:'Cut back hard to ~10cm before growth advances',3:'Feed lightly'},
+  4:{2:'Main prune Feb–March: reduce by a third, outward-facing buds',3:'Feed with rose fertiliser',6:'Deadhead spent blooms',7:'Deadhead',8:'Deadhead',9:'Deadhead'},
+  5:{2:'Main prune Feb–March: reduce by a third, outward-facing buds',3:'Feed with rose fertiliser',6:'Deadhead',7:'Deadhead',8:'Deadhead',9:'Deadhead'},
+  6:{2:'Remove dead flower heads just above healthy buds',3:'Feed with slow-release balanced fertiliser'},
+  7:{2:'Tidy dead or tatty leaves',3:'Feed lightly'},
+  8:{5:'Do not cut back — leave foliage until fully yellow',6:'Remove seed heads to limit self-seeding'},
+  9:{3:'Prune after last frost — cut stems to 2–3 bud pairs',5:'Feed with high-potash fertiliser',6:'Feed',7:'Feed',8:'Feed',9:'Feed'},
+  10:{3:'Feed in spring',10:'Remove oldest stems at base'},
+  11:{2:'Main prune Feb–March',3:'Feed with rose fertiliser',6:'Deadhead',7:'Deadhead',8:'Deadhead'},
+  12:{3:'Feed with low-nitrogen fertiliser as shoots emerge',6:'Deadhead spent blooms',10:'Cut foliage to ground level in autumn'},
+  13:{5:'Trim lightly after flowering to shape if needed'},
+  14:{3:'Prune immediately after flowering — do not delay',4:'Prune immediately if not done in March'},
+  15:{1:'Cut back old foliage before new growth emerges',2:'Cut back if not done in January'},
+  16:{2:'Hard prune to 30–45cm — do not be timid',3:'Hard prune and feed if not done',8:'Deadhead to prevent self-seeding',9:'Deadhead'},
+  17:{3:'Remove frost-damaged shoots; light trim to shape',4:'Light trim to shape if needed'},
+  18:{2:'Cut back hard to ~10cm before growth advances',3:'Cut back and feed if not done'},
+  19:{5:'Remove dead or crossing stems after flowering',6:'Remove dead stems if not done'},
+  20:{7:'Light shaping trim only — late summer',8:'Light trim if needed'},
+  21:{3:'Feed with balanced fertiliser',5:'Prune after flowering — wear thick gloves',6:'Prune if not done in May'},
+  22:{3:'Feed — use ericaceous fertiliser if soil is alkaline'},
+  23:{3:'Feed with slow-release ericaceous fertiliser',4:'Protect from late frost; feed now',5:'Liquid feed monthly',6:'Liquid feed',7:'Liquid feed',8:'Liquid feed',10:'Reduce watering as dormancy approaches',11:'Stop feeding; check pot drainage for winter'}
+};
+
+const FROST_S=[9,10,17,22,23], DROUGHT_S=[4,5,6,11,12,23];
+
+const DEFAULT={
+  gardens:[{id:'front',name:'Front garden'},{id:'back',name:'Back garden'}],
+  beds:[{id:'path-bed',gardenId:'front',name:'Path Bed'},{id:'bay-bed',gardenId:'front',name:'Bay Bed'},{id:'drive-bed',gardenId:'front',name:'Drive Bed'},{id:'pots',gardenId:'back',name:'Pots'}],
+  plants:[
+    {id:1,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Weigela',latin:'Weigela florida',light:'Full sun to partial shade',soil:'Moist, well-drained, moderately fertile.',water:'Drought-tolerant once established — water in prolonged dry spells.',prune:'Prune after flowering (June–July). Cut a third of older stems to base. Never prune in spring.',feed:'Balanced fertiliser March–April.',tags:['part'],warning:null,logs:[]},
+    {id:2,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Flowering Quince',latin:'Chaenomeles speciosa',light:'Full sun to partial shade',soil:'Well-drained, moderately fertile. Tolerates clay.',water:'Drought-tolerant once established.',prune:'Prune after flowering (May–June). Shorten flowered shoots to 2–3 leaves.',feed:'Balanced fertiliser in spring.',tags:['sun'],warning:null,logs:[]},
+    {id:3,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Fountain Grass',latin:'Pennisetum alopecuroides',light:'Full sun — 6+ hours to flower well',soil:'Well-drained, moderately fertile.',water:'Drought-tolerant once established.',prune:'Cut back hard Feb–March to ~10cm. Do not cut in autumn.',feed:'Light fertiliser in spring. Avoid overfeeding.',tags:['sun'],warning:null,logs:[]},
+    {id:4,gardenId:'front',bedId:'path-bed',stage:'mature',name:"Rose — Olivia (David Austin)",latin:"Rosa 'Olivia'",light:'Full sun — minimum 6 hours',soil:'Rich, moist, well-drained loam. pH 6–6.5.',water:'Deep watering at base 2x/week in dry spells. Avoid wetting foliage.',prune:'Feb–March: reduce by a third to half. Deadhead through summer.',feed:'Rose fertiliser March and after first flush (June).',tags:['sun'],warning:null,logs:[]},
+    {id:5,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Rose',latin:'Rosa',light:'Full sun — minimum 6 hours',soil:'Rich, moist, well-drained loam.',water:'Deep watering at base 2x/week in dry spells. Avoid wetting foliage.',prune:'Feb–March: reduce by a third to half. Deadhead through summer.',feed:'Rose fertiliser March and after first flush (June).',tags:['sun'],warning:null,logs:[]},
+    {id:6,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Hydrangea',latin:'Hydrangea macrophylla',light:'Partial shade — morning sun ideal',soil:'Moist, well-drained, humus-rich.',water:'Water regularly. Mulch to retain moisture.',prune:'March–April: remove dead flower heads above healthy buds. Avoid hard pruning.',feed:'Balanced slow-release fertiliser in spring.',tags:['part'],warning:null,logs:[]},
+    {id:7,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Black Mondo Grass',latin:"Ophiopogon planiscapus 'Nigrescens'",light:'Partial to full shade',soil:'Moist, well-drained, humus-rich. Slightly acidic.',water:'Keep moist especially in summer.',prune:'Remove dead leaves in spring. Divide every 3–4 years.',feed:'Light fertiliser in spring.',tags:['shade'],warning:null,logs:[]},
+    {id:8,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Bluebell',latin:'Hyacinthoides hispanica',light:'Partial shade to full sun',soil:'Moist, well-drained, humus-rich.',water:'Minimal once established.',prune:'Do not cut back until foliage fully yellows (June–July).',feed:'Leafmould mulch in autumn.',tags:['part'],warning:null,logs:[]},
+    {id:9,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Fuchsia',latin:'Fuchsia',light:'Partial shade — shelter from hot afternoon sun',soil:'Moist, well-drained, fertile.',water:'Water regularly in growing season. Reduce in winter.',prune:'April–May after last frost: cut all stems to 2–3 bud pairs from base.',feed:'High-potash fertiliser every 2 weeks June–Sept.',tags:['part'],warning:null,logs:[]},
+    {id:10,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Nandina',latin:'Nandina domestica',light:'Full sun to partial shade',soil:'Moist, well-drained, fertile.',water:'Regular until established. Drought-tolerant once mature.',prune:'March–April: remove oldest stems at base. Do not clip as hedge.',feed:'General balanced fertiliser in spring.',tags:['sun'],warning:'Berries are toxic to birds if eaten in large quantities.',logs:[]},
+    {id:11,gardenId:'front',bedId:'bay-bed',stage:'mature',name:'Rose (third)',latin:'Rosa',light:'Full sun — minimum 6 hours',soil:'Rich, moist, well-drained loam.',water:'Deep watering at base 2x/week in dry spells. Avoid wetting foliage.',prune:'Feb–March: reduce by a third to half. Deadhead through summer.',feed:'Rose fertiliser March and after first flush (June).',tags:['sun'],warning:null,logs:[]},
+    {id:12,gardenId:'front',bedId:'bay-bed',stage:'mature',name:'Peony',latin:'Paeonia',light:'Full sun to partial shade. Needs 4–6 hours',soil:'Deep, fertile, well-drained. Avoid waterlogging.',water:'Water well during dry spells in spring and summer.',prune:'Deadhead after flowering (June–July). Cut to ground in autumn.',feed:'Low-nitrogen fertiliser in early spring.',tags:['sun'],warning:null,logs:[]},
+    {id:13,gardenId:'front',bedId:'bay-bed',stage:'mature',name:'Cotoneaster',latin:'Cotoneaster horizontalis',light:'Full sun to partial shade',soil:'Well-drained, moderately fertile. Tolerates poor soils.',water:'Drought-tolerant once established.',prune:'Minimal. Trim after flowering (May–June) to shape if needed.',feed:'General fertiliser in spring if growth is poor.',tags:['sun'],warning:null,logs:[]},
+    {id:14,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Forsythia',latin:'Forsythia × intermedia',light:'Full sun to partial shade',soil:'Moist, well-drained, moderately fertile.',water:'Drought-tolerant once established.',prune:'Prune immediately after flowering (April–May). Never prune in autumn or winter.',feed:'General fertiliser in spring after pruning.',tags:['sun'],warning:null,logs:[]},
+    {id:15,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Liriope (variegated)',latin:'Liriope muscari variegata',light:'Partial to full shade',soil:'Moist, well-drained, moderately fertile.',water:'Fairly drought-tolerant once established.',prune:'Cut back old foliage Feb–March. Divide clumps every 3–4 years.',feed:'Light fertiliser in spring.',tags:['shade'],warning:null,logs:[]},
+    {id:16,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Buddleja',latin:'Buddleja davidii',light:'Full sun',soil:'Well-drained, moderately fertile.',water:'Drought-tolerant once established.',prune:'Hard prune in March: cut to 30–45cm. Hard pruning produces best flowers.',feed:'General fertiliser in spring after pruning.',tags:['sun'],warning:'Deadhead before seeds set to prevent invasive self-seeding.',logs:[]},
+    {id:17,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Pittosporum',latin:'Pittosporum tenuifolium',light:'Full sun to partial shade. Needs shelter',soil:'Well-drained, fertile.',water:'Fairly drought-tolerant once mature.',prune:'Light trim April–May to shape. Remove frost-damaged shoots in spring.',feed:'General balanced fertiliser in spring.',tags:['part'],warning:'May need fleece protection in severe frosts.',logs:[]},
+    {id:18,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Hypericum',latin:'Hypericum calycinum',light:'Full sun to full shade. Very adaptable',soil:'Well-drained, moderately fertile. Tolerates poor soils.',water:'Drought-tolerant once established.',prune:'Cut back hard in March to ~10cm. Without pruning becomes woody.',feed:'Light fertiliser in spring after cutting back.',tags:['shade'],warning:null,logs:[]},
+    {id:19,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Viburnum',latin:'Viburnum lantana',light:'Full sun to partial shade',soil:'Moist, well-drained. Tolerates chalk and clay.',water:'Fairly drought-tolerant once mature.',prune:'Minimal. Remove dead/crossing stems after flowering (May–June).',feed:'General balanced fertiliser in spring.',tags:['part'],warning:null,logs:[]},
+    {id:20,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Conifer (large)',latin:'Cupressus macrocarpa',light:'Full sun to partial shade',soil:'Well-drained, moderately fertile. Tolerates clay and chalk.',water:'Water regularly in first 2 years. Established self-sufficient.',prune:'Minimal — remove dead branches at any time. Never cut into old brown wood. Shape in late summer only.',feed:'Not usually needed once established.',tags:['part'],warning:'Can dominate through root competition and shade. Monitor spread annually.',logs:[]},
+    {id:21,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Berberis (lime green)',latin:"Berberis thunbergii 'Aurea'",light:'Full sun — colour fades in shade',soil:'Well-drained, moderately fertile. Tolerates clay.',water:'Drought-tolerant once established.',prune:'Prune after flowering (May–June). Wear thick gloves — very thorny.',feed:'General balanced fertiliser in spring.',tags:['sun'],warning:'Very thorny — wear thick gloves for all pruning.',logs:[]},
+    {id:22,gardenId:'front',bedId:'bay-bed',stage:'mature',name:'Unknown shrub',latin:'Loropetalum chinense (unconfirmed)',light:'Full sun to partial shade',soil:'Moist, well-drained, humus-rich. Slightly acidic.',water:'Keep moist in dry spells.',prune:'Prune lightly after flowering in spring. Remove dead/crossing stems.',feed:'Ericaceous fertiliser in spring.',tags:['part'],warning:'Identity unconfirmed — update once the plant flowers.',logs:[],unconfirmed:true},
+    {id:23,gardenId:'back',bedId:'pots',stage:'newly-planted',name:"Acer 'Beni Maiko'",latin:"Acer palmatum 'Beni Maiko'",light:'Partial shade — morning sun, afternoon shelter. Dappled shade ideal.',soil:'Moist, well-drained, humus-rich. Slightly acidic (pH 5.5–6.5). Ericaceous compost in pots.',water:'Keep consistently moist. Pots dry out quickly — check daily in hot weather. Never let rootball dry completely.',prune:'Minimal. Remove dead/crossing branches in late autumn or winter only. Never prune in spring — causes bleeding.',feed:'Slow-release ericaceous fertiliser in spring. Liquid feed monthly May–August.',tags:['part'],warning:'Leaf scorch risk — avoid exposed positions, hot afternoon sun, and dry roots. New spring foliage is frost-sensitive.',logs:[]}
+  ]
+};
+
+let db={gardens:[],beds:[],plants:[]};
+let ag='front', ab=null, av='garden', apl=null, sq='', wx=null;
+const ic={}, pc={};
+
+function loadDB(){try{const s=localStorage.getItem(SK);if(s){db=JSON.parse(s);return;}}catch(e){}db=JSON.parse(JSON.stringify(DEFAULT));saveDB();}
+function saveDB(){try{localStorage.setItem(SK,JSON.stringify(db));}catch(e){}}
+function nextId(){const ids=db.plants.map(p=>p.id);return ids.length?Math.max(...ids)+1:1;}
+
+function getKey(){return localStorage.getItem(AK)||'';}
+function saveApiKey(){
+  const k=document.getElementById('i-key').value.trim();
+  const s=document.getElementById('key-st');
+  if(!k.startsWith('sk-ant-')){s.style.display='block';s.style.color='var(--rs)';s.textContent='Key should start with sk-ant-';return;}
+  localStorage.setItem(AK,k);s.style.display='block';s.style.color='var(--gl)';s.textContent='Saved!';
+  setTimeout(()=>{closeM('m-key');updateKeyBtn();},900);
+}
+function updateKeyBtn(){const b=document.getElementById('key-btn');if(b)b.textContent=getKey()?'🔑 Key ✓':'🔑 Key';}
+function openApiKeyModal(){document.getElementById('i-key').value=getKey();document.getElementById('key-st').style.display='none';document.getElementById('m-key').classList.add('op');}
+async function callClaude(prompt,mt=1000){
+  const key=getKey();if(!key){openApiKeyModal();throw new Error('No API key');}
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:mt,messages:[{role:'user',content:prompt}]})});
+  if(!r.ok){const e=await r.json().catch(()=>{});throw new Error(e?.error?.message||`Error ${r.status}`);}
+  const d=await r.json();return(d.content?.[0]?.text||'').replace(/```json|```/g,'').trim();
+}
+
+async function fetchWeather(){
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=51.5&longitude=-0.12&daily=temperature_2m_min,precipitation_sum&forecast_days=3&timezone=Europe%2FLondon');
+    const d=await r.json();
+    const mt=Math.min(...(d.daily?.temperature_2m_min||[99]));
+    const tr=(d.daily?.precipitation_sum||[]).reduce((a,b)=>a+b,0);
+    wx={minTemp:Math.round(mt),isFrost:mt<=2,isDrought:tr<2,desc:mt<=2?`Frost risk: lows of ${Math.round(mt)}°C in next 3 days`:tr<2?'Dry spell: under 2mm rain forecast this week':null};
+  }catch(e){wx=null;}
+}
+function wAlert(id){if(!wx)return null;if(wx.isFrost&&FROST_S.includes(id))return'frost';if(wx.isDrought&&DROUGHT_S.includes(id))return'drought';return null;}
+
+function getTasks(gardenId,mi){
+  const plants=db.plants.filter(p=>p.gardenId===gardenId);
+  const tasks=[];
+  plants.forEach(p=>{const c=CAL[p.id];if(!c)return;const a=c[mi+1];if(a)tasks.push({plant:p,action:a,plantId:p.id});});
+  return tasks;
+}
+function aType(a){const v=a.toLowerCase();if(v.includes('prune')||v.includes('cut back')||v.includes('deadhead')||v.includes('shear')||v.includes('trim'))return'prune';if(v.includes('feed')||v.includes('fertiliser'))return'feed';if(v.includes('protect')||v.includes('frost')||v.includes('fleece'))return'protect';if(v.includes('water'))return'water';if(v.includes('tidy')||v.includes('remove')||v.includes('divide'))return'tidy';return'cut';}
+function dotCls(t){const m={prune:'dp',feed:'df',protect:'dpr',water:'dw',tidy:'dt',cut:'dc'};return m[t]||'dc';}
+
+// ── TASK CHECK STATE ──────────────────────────────────────────────
+const TASK_SK='garden_tasks_v1';
+function taskKey(gardenId,monthIdx,plantId){return`${gardenId}:${monthIdx}:${plantId}`;}
+function loadTaskChecks(){try{const s=localStorage.getItem(TASK_SK);if(s){const d=JSON.parse(s);// auto-reset if stored month differs from current
+if(d._month!==NI){return{_month:NI};}return d;}}catch(e){}return{_month:NI};}
+let taskChecks=loadTaskChecks();
+function saveTaskChecks(){try{localStorage.setItem(TASK_SK,JSON.stringify(taskChecks));}catch(e){}}
+function isChecked(gardenId,plantId){return!!taskChecks[taskKey(gardenId,NI,plantId)];}
+function toggleCheck(gardenId,plantId){
+  const k=taskKey(gardenId,NI,plantId);
+  taskChecks[k]=!taskChecks[k];
+  if(!taskChecks[k])delete taskChecks[k];
+  saveTaskChecks();
+  renderSidebar();
+}
+function clearAllChecks(){
+  const keep={_month:NI};taskChecks=keep;saveTaskChecks();renderSidebar();
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────
+function renderSidebar(){
+  const el=document.getElementById('sidebar');
+  if(!el)return;
+  const tasks=getTasks(ag,NI);
+  const done=tasks.filter(t=>isChecked(ag,t.plantId)).length;
+  const fabLabel=document.getElementById('fab-label');
+  const remaining=tasks.length-done;
+  if(fabLabel)fabLabel.textContent=remaining>0?`Tasks (${remaining})`:'Tasks ✓';
+
+  if(!tasks.length){
+    el.innerHTML=`<div class="sb-card"><div class="sb-head"><div class="sb-title">${NM}</div><span class="sb-meta">All done</span></div><div class="sb-empty">Nothing urgent this month 🌿</div></div>`;
+    renderMobTasksBody(tasks);
+    return;
+  }
+
+  // Sort: undone first, done at bottom
+  const sorted=[...tasks].sort((a,b)=>{const ac=isChecked(ag,a.plantId)?1:0,bc=isChecked(ag,b.plantId)?1:0;return ac-bc;});
+  const rows=sorted.map(t=>{
+    const ck=isChecked(ag,t.plantId);
+    const tp=aType(t.action);
+    return `<div class="sb-task ${ck?'done':''}">
+      <div class="sb-cb ${ck?'ck':''}" onclick="toggleCheck('${ag}',${t.plantId})"></div>
+      <div class="sb-dot ${dotCls(tp)}"></div>
+      <div class="sb-info">
+        <div class="sb-plant">${t.plant.name}</div>
+        <div class="sb-action">${t.action}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML=`<div class="sb-card">
+    <div class="sb-head">
+      <div class="sb-title">${NM}</div>
+      <span class="sb-meta">${done}/${tasks.length} done</span>
+    </div>
+    <div class="sb-body">${rows}</div>
+    ${done>0?`<div class="sb-footer"><div class="sb-prog">${done} completed</div><button class="sb-clr" onclick="clearAllChecks()">Clear done</button></div>`:''}
+  </div>`;
+
+  renderMobTasksBody(sorted);
+}
+
+function renderMobTasksBody(tasks){
+  const el=document.getElementById('mob-tasks-body');
+  const titleEl=document.getElementById('mob-panel-title');
+  if(!el)return;
+  if(titleEl)titleEl.textContent=`${NM} tasks`;
+  if(!tasks.length){el.innerHTML=`<div style="text-align:center;color:var(--tm);font-size:13px;padding:1rem 0">Nothing urgent this month 🌿</div>`;return;}
+  const sorted=[...tasks].sort((a,b)=>{const ac=isChecked(ag,a.plantId)?1:0,bc=isChecked(ag,b.plantId)?1:0;return ac-bc;});
+  el.innerHTML=sorted.map(t=>{
+    const ck=isChecked(ag,t.plantId);
+    const tp=aType(t.action);
+    return `<div class="mob-row ${ck?'done':''}">
+      <div class="sb-cb ${ck?'ck':''}" style="margin-top:3px" onclick="toggleCheck('${ag}',${t.plantId})"></div>
+      <div class="sb-dot ${dotCls(tp)}" style="margin-top:6px"></div>
+      <div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:1px">${t.plant.name}</div>
+        <div class="mob-action" style="font-size:12px;color:var(--ts);line-height:1.4">${t.action}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openMobTasks(){document.getElementById('mob-panel').classList.add('open');document.getElementById('mob-ov').classList.add('open');}
+function closeMobTasks(){document.getElementById('mob-panel').classList.remove('open');document.getElementById('mob-ov').classList.remove('open');}
+
+// ── IMAGES ─────────────────────────────────────────────────────────
+const PLANT_IMGS = {}; // reserved for any future overrides
+
+async function fetchImg(p) {
+  if (ic[p.id]) return ic[p.id];
+
+  const latin = p.latin.split('(')[0].trim().split("'")[0].trim();
+  const genus = latin.split(' ')[0];
+  const commonClean = p.name.replace(/\s*\(.*\)/,'').replace(/—.*/,'').trim();
+
+  // Try multiple search terms in order of specificity
+  const terms = [
+    latin.includes(' ') ? latin : null,
+    commonClean,
+    commonClean + ' plant',
+    commonClean + ' flower',
+    genus
+  ].filter(Boolean);
+
+  for (const term of terms) {
+    try {
+      const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(term)}&prop=pageimages&format=json&pithumbsize=600&origin=*`;
+      const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+      const d = await r.json();
+      const pages = d?.query?.pages;
+      if (!pages) continue;
+      const page = Object.values(pages)[0];
+      if (page && page.thumbnail && page.thumbnail.source) {
+        const src = page.thumbnail.source;
+        // Skip flags, maps, icons, logos
+        if (!src.match(/[Ff]lag|[Mm]ap|[Ii]con|[Ll]ogo|[Cc]oat|[Ss]ymbol|[Ss]tampe/)) {
+          ic[p.id] = src;
+          return src;
+        }
+      }
+    } catch(e) {}
+    await new Promise(r => setTimeout(r, 80));
+  }
+
+  // Last resort: Wikimedia Commons search by genus
+  try {
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(genus + ' flower')}&srnamespace=6&format=json&origin=*&srlimit=5`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    const d = await r.json();
+    const results = d?.query?.search || [];
+    for (const result of results) {
+      const title = result.title;
+      if (!title.match(/[Ff]lag|[Mm]ap|[Ii]con|[Ll]ogo/)) {
+        const imgUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
+        const imgR = await fetch(imgUrl, { signal: AbortSignal.timeout(5000) });
+        const imgD = await imgR.json();
+        const imgPages = imgD?.query?.pages;
+        if (imgPages) {
+          const src = Object.values(imgPages)[0]?.imageinfo?.[0]?.thumburl;
+          if (src) { ic[p.id] = src; return src; }
+        }
+        break;
+      }
+    }
+  } catch(e) {}
+
+  return null;
+}
+async function preloadBed(bedId){
+  const plants = db.plants.filter(p => p.bedId === bedId);
+  for (const p of plants) {
+    if (!ic[p.id]) {
+      const s = await fetchImg(p);
+      if (s) setThumb(p.id, s);
+    } else {
+      setThumb(p.id, ic[p.id]);
+    }
+    await new Promise(r => setTimeout(r, 80));
+  }
+}
+function setThumb(id,src){const el=document.getElementById('th-'+id);if(el)el.innerHTML=`<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='🌿'" />`;}
+
+async function fetchBedPairing(bedId,force){
+  if(pc['bed-'+bedId]&&!force)return pc['bed-'+bedId];
+  const plants=db.plants.filter(p=>p.bedId===bedId);
+  if(!plants.length)return null;
+  const names=plants.map(p=>`${p.name} (${p.latin})`).join(', ');
+  const prompt=`UK garden designer. This bed contains: ${names}. Suggest 3 plants available in UK that would complement this bed — focus on contrasting leaf texture, harmonious or interestingly contrasting flower/foliage colours, similar growing conditions. Respond ONLY with a JSON array of 3 objects, no markdown. Each: {name, latin, reason (max 20 words on colour and texture contrast)}.`;
+  try{const t=await callClaude(prompt,600);const s=JSON.parse(t);pc['bed-'+bedId]=s;return s;}catch(e){return null;}
+}
+async function fetchPlantPairing(p){
+  const key='pl-'+p.id;
+  if(pc[key])return pc[key];
+  const prompt=`UK garden designer. Suggest 2 plants available in UK that pair beautifully with ${p.name} (${p.latin}) — contrasting leaf texture, complementary or interestingly contrasting flower/foliage colours. Respond ONLY with a JSON array of 2 objects, no markdown. Each: {name, latin, reason (max 20 words on colour and texture)}.`;
+  try{const t=await callClaude(prompt,400);const s=JSON.parse(t);pc[key]=s;return s;}catch(e){return null;}
+}
+
+function renderAll(){renderTabs();renderMain();renderSidebar();}
+function renderTabs(){
+  const el=document.getElementById('gtabs');
+  el.innerHTML=db.gardens.map(g=>{
+    const c=db.plants.filter(p=>p.gardenId===g.id).length;
+    return `<button class="gt ${g.id===ag&&av==='garden'?'act':''}" onclick="switchG('${g.id}')">${g.name}<span class="gtc">${c}</span></button>`;
+  }).join('')+`<button class="gta" onclick="openAddGarden()" title="Add garden">+</button>`;
+}
+
+function renderMain(){
+  const el=document.getElementById('main');
+  if(av==='calendar'){renderCal(el);return;}
+  if(ab){renderBedView(el);return;}
+  renderGardenView(el);
+}
+
+function renderGardenView(el){
+  const garden=db.gardens.find(g=>g.id===ag);
+  const beds=db.beds.filter(b=>b.gardenId===ag);
+
+  let wHTML='';
+  if(wx?.desc){
+    wHTML=`<div class="wbar ${wx.isFrost?'frost':'drought'}"><span class="wi">${wx.isFrost?'❄️':'☀️'}</span><div class="wt"><strong>${wx.isFrost?'Frost alert':'Dry spell'}:</strong> ${wx.desc}</div></div>`;
+  }
+
+  const bedHTML=beds.map(bed=>{
+    const bp=db.plants.filter(p=>p.bedId===bed.id);
+    const prev=bp.slice(0,3);
+    const wc=bp.filter(p=>wAlert(p.id)).length;
+    const thumbs=prev.map(p=>{
+      const src=ic[p.id]||null;
+      return `<div class="bt" id="th-${p.id}">${src?`<img src="${src}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='<div class=btp>🌿</div>'" />`:`<div class="btp">🌿</div>`}</div>`;
+    }).join('')
+      +Array(Math.max(0,3-prev.length)).fill(`<div class="bt"><div class="btp"></div></div>`).join('');
+    return `<div class="bc2" onclick="openBed('${bed.id}')">
+      <div class="bth">${thumbs}</div>
+      <div class="bcb2">
+        <div class="bcn">${bed.name}</div>
+        <div class="bcm">${bp.length} plant${bp.length!==1?'s':''}${wc?` <span class="wd" title="${wc} plant${wc!==1?'s':''} need weather attention"></span>`:''}</div>
+      </div>
+    </div>`;
+  }).join('')+`<div class="abc" onclick="openAddBed()"><div class="ai">+</div><div>Add bed</div></div>`;
+
+  el.innerHTML=wHTML+`<div class="bcs">${bedHTML}</div>`;
+  renderSidebar();
+  setTimeout(()=>beds.forEach(b=>preloadBed(b.id)),150);
+}
+
+function renderBedView(el){
+  const bed=db.beds.find(b=>b.id===ab);
+  if(!bed){ab=null;renderGardenView(el);return;}
+  const plants=db.plants.filter(p=>p.bedId===ab);
+  const filtered=sq?plants.filter(p=>p.name.toLowerCase().includes(sq.toLowerCase())||p.latin.toLowerCase().includes(sq.toLowerCase())):plants;
+
+  const pcards=filtered.map(p=>{
+    const wa=wAlert(p.id);
+    const sn=p.stage==='newly-planted'?'New':p.stage==='establishing'?'Estab.':'Mature';
+    const src=ic[p.id]||null;
+    return `<div class="pc" onclick="openPlant(${p.id})">
+      ${wa?`<div class="wb2 ${wa==='frost'?'wbf':'wbd'}">${wa==='frost'?'❄️':'💧'}</div>`:''}
+      <div class="pci" id="th-${p.id}">${src?`<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='🌿'" />`:'🌿'}</div>
+      <div class="pcb">
+        <div class="pcn">${p.name}</div>
+        <div class="pcl">${p.latin}</div>
+        <div class="pts">
+          ${p.tags.map(t=>`<span class="pt pt-${t}">${t==='sun'?'Full sun':t==='part'?'Part shade':'Shade'}</span>`).join('')}
+          <span class="pt pt-st">${sn}</span>
+          ${p.warning?`<span class="pt pt-warn">!</span>`:''}
+          ${p.unconfirmed?`<span class="pt pt-unk">?</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('')+`<div class="apc" onclick="openAddPlant('${ab}')"><div class="ai">+</div><div>Add plant</div></div>`;
+
+  el.innerHTML=`<div class="bc"><button class="bcb" onclick="closeBed()">${db.gardens.find(g=>g.id===ag)?.name||'Garden'}</button><span style="color:var(--bd)">›</span><span>${bed.name}</span></div>
+    <div class="bvh"><div class="bvt">${bed.name}</div><div class="bva"><button class="sb" onclick="renameBed('${bed.id}')">Rename</button><button class="sb" onclick="openAddPlant('${ab}')">+ Plant</button></div></div>
+    <div class="sw"><input class="si2" placeholder="Search plants..." value="${sq}" oninput="handleSearch(this.value)" /><button class="scl" style="${sq?'display:block':''}" onclick="clearSearch()">✕</button></div>
+    <div class="pg">${pcards}</div>
+    <div class="pp" id="pp-${ab}">
+      <div class="pph"><div class="ppt">What to add next</div><button class="ppr" onclick="loadBedPairing('${ab}',true)">Refresh ↻</button></div>
+      <div class="pps" id="pps-${ab}"><div class="pl"><span class="sp"></span>Loading suggestions...</div></div>
+    </div>`;
+
+  setTimeout(()=>preloadBed(ab),100);
+  setTimeout(()=>loadBedPairing(ab,false),300);
+  renderSidebar();
+}
+
+async function loadBedPairing(bedId,force){
+  const el=document.getElementById('pps-'+bedId);if(!el)return;
+  if(!getKey()){el.innerHTML=`<div style="font-size:12px;color:var(--tm);text-align:center;padding:.5rem">Add your Claude API key to get planting suggestions</div>`;return;}
+  el.innerHTML=`<div class="pl"><span class="sp"></span>Finding suggestions...</div>`;
+  const s=await fetchBedPairing(bedId,force);
+  if(!s||!el.isConnected){if(el.isConnected)el.innerHTML=`<div style="font-size:12px;color:var(--tm);text-align:center">Could not load — check connection</div>`;return;}
+  el.innerHTML=s.map(sg=>`<div class="psi"><div class="psn">${sg.name}</div><div class="psl">${sg.latin}</div><div class="psr">${sg.reason}</div></div>`).join('');
+}
+
+function renderCal(el){
+  const mHTML=MONTHS.map((m,i)=>{
+    const tasks=getTasks(ag,i);
+    const isCur=i===NI;
+    const dots=tasks.slice(0,6).map(t=>`<div class="cdot ${aType(t.action)==='feed'?'am':''}"></div>`).join('');
+    const rows=tasks.map(t=>`<div class="cti"><span class="ctp">${t.plant.name}</span><span>${t.action}</span></div>`).join('');
+    return `<div class="cm ${isCur?'cur':''} ${isCur?'op':''}" onclick="this.classList.toggle('op')">
+      <div class="cmh"><div class="cmn">${m}</div><div class="cmc">${tasks.length||''}</div></div>
+      ${tasks.length?`<div class="cbd">${dots}</div>`:''}
+      <div class="cmt">${rows||`<div class="cem">Nothing to do</div>`}</div>
+    </div>`;
+  }).join('');
+  el.innerHTML=`<div class="bc"><button class="bcb" onclick="showView('garden')">← Back</button></div>
+    <div style="margin-bottom:1rem"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin-bottom:3px">Year planner</div><div style="font-size:13px;color:var(--tm)">${db.gardens.find(g=>g.id===ag)?.name} — tap any month to expand</div></div>
+    <div class="cg">${mHTML}</div>`;
+}
+
+function openPlant(id){
+  apl=id;
+  const p=db.plants.find(pl=>pl.id===id);if(!p)return;
+  const bed=db.beds.find(b=>b.id===p.bedId);
+  const wa=wAlert(p.id);
+  const sn=p.stage==='newly-planted'?'Newly planted':p.stage==='establishing'?'Establishing':'Mature';
+  const tasks=getTasks(p.gardenId,NI).filter(t=>t.plantId===id);
+  const stageNote=p.stage==='newly-planted'?`<div class="ab am2">🌱 Newly planted: water more frequently until established — do not rely on rainfall alone.</div>`:p.stage==='establishing'?`<div class="ab am2">🌿 Establishing: monitor watering during dry spells.</div>`:'';
+  const logs=(p.logs||[]).map((l,i)=>`<div class="le"><div class="lt">${l.text}</div><div class="ld">${l.date}</div><button class="ldl" onclick="delLog(${id},${i})">✕</button></div>`).join('');
+
+  document.getElementById('sh').innerHTML=`
+    <div class="si" id="s-img">
+      <div class="sil" id="s-lod">Loading image...</div>
+      <button class="sc" onclick="closePlant()">✕</button>
+    </div>
+    <div class="sb2">
+      <div class="sn">${p.name}</div>
+      <div class="sl">${p.latin}</div>
+      <div class="sm">
+        ${bed?`<span class="sbt">${bed.name}</span>`:''}
+        <button class="mvb" onclick="openMovePlant(${id})">Move bed</button>
+        ${p.tags.map(t=>`<span class="pt pt-${t}">${t==='sun'?'Full sun':t==='part'?'Part shade':'Shade'}</span>`).join('')}
+      </div>
+      <div style="font-size:12px;font-weight:500;color:var(--ts);margin-bottom:7px">Growth stage</div>
+      <div class="sr">
+        ${['newly-planted','establishing','mature'].map(s=>`<button class="stb ${p.stage===s?'act':''}" onclick="setStage(${id},'${s}')">${s==='newly-planted'?'Newly planted':s==='establishing'?'Establishing':'Mature'}</button>`).join('')}
+      </div>
+      ${stageNote}
+      ${p.warning?`<div class="ab aw">⚠ ${p.warning}</div>`:''}
+      ${p.unconfirmed?`<div class="ab au">? Identity unconfirmed — update once the plant flowers.</div>`:''}
+      ${wa==='frost'?`<div class="ab af">❄️ Frost risk: lows of ${wx.minTemp}°C forecast. Consider protecting this plant overnight.</div>`:''}
+      ${wa==='drought'?`<div class="ab ad">💧 Dry spell forecast — check soil moisture and water if needed.</div>`:''}
+      ${tasks.length?`<div class="ab am2">📅 ${NM}: ${tasks[0].action}</div>`:''}
+      <div class="cg2">
+        <div class="ci"><div class="cl">Light</div><div class="cv">${p.light}</div></div>
+        <div class="ci"><div class="cl">Soil</div><div class="cv">${p.soil}</div></div>
+        <div class="ci"><div class="cl">Watering</div><div class="cv">${p.water}</div></div>
+        <div class="ci"><div class="cl">Feeding</div><div class="cv">${p.feed}</div></div>
+        <div class="ci full"><div class="cl">Pruning</div><div class="cv">${p.prune}</div></div>
+      </div>
+      <div class="st">Pairs well with</div>
+      <div id="pl-pair-${id}"><div class="pl"><span class="sp"></span>Finding suggestions...</div></div>
+      <div class="st">Health log</div>
+      <div class="les" id="les-${id}">${logs}</div>
+      <div class="lf">
+        <input class="li" id="li-${id}" placeholder="Add a note..." onkeydown="if(event.key==='Enter')addLog(${id})" />
+        <button class="ls" onclick="addLog(${id})">Add</button>
+      </div>
+      <div class="sas">
+        <button class="acb" onclick="editPlantName(${id})">Rename</button>
+        <button class="acb dng" onclick="deletePlant(${id})">Remove</button>
+      </div>
+    </div>`;
+
+  document.getElementById('ov').classList.add('op');
+  loadSheetImg(p);
+  loadPlantPair(p);
+}
+
+async function loadSheetImg(p){
+  const w=document.getElementById('s-img');if(!w)return;
+  if(ic[p.id]){applyImg(w,ic[p.id]);return;}
+  const src=await fetchImg(p);
+  if(src){applyImg(w,src);setThumb(p.id,src);}
+  else{const l=document.getElementById('s-lod');if(l){l.style.fontSize='48px';l.textContent='🌿';}}
+}
+function applyImg(w,src){const l=document.getElementById('s-lod');if(l)l.remove();const img=document.createElement('img');img.src=src;img.style.cssText='width:100%;height:100%;object-fit:cover;position:absolute;inset:0;';img.onerror=()=>img.remove();w.appendChild(img);}
+
+async function loadPlantPair(p){
+  const el=document.getElementById('pl-pair-'+p.id);if(!el)return;
+  if(!getKey()){el.innerHTML=`<div style="font-size:12px;color:var(--tm)">Add your Claude API key to get pairing suggestions</div>`;return;}
+  const s=await fetchPlantPairing(p);
+  if(!s||!el.isConnected)return;
+  el.innerHTML=s.map(sg=>`<div class="pr"><div class="prn">${sg.name}</div><div class="prl">${sg.latin}</div><div class="prr">${sg.reason}</div></div>`).join('');
+}
+
+function closePlant(){apl=null;document.getElementById('ov').classList.remove('op');}
+function handleOvClick(e){if(e.target===document.getElementById('ov'))closePlant();}
+function setStage(id,stage){const p=db.plants.find(pl=>pl.id===id);if(!p)return;p.stage=stage;saveDB();openPlant(id);}
+
+function addLog(id){
+  const inp=document.getElementById('li-'+id);const text=inp.value.trim();if(!text)return;
+  const p=db.plants.find(pl=>pl.id===id);if(!p)return;
+  if(!p.logs)p.logs=[];
+  p.logs.unshift({text,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});
+  saveDB();inp.value='';
+  const el=document.getElementById('les-'+id);
+  if(el)el.innerHTML=p.logs.map((l,i)=>`<div class="le"><div class="lt">${l.text}</div><div class="ld">${l.date}</div><button class="ldl" onclick="delLog(${id},${i})">✕</button></div>`).join('');
+}
+function delLog(id,idx){
+  const p=db.plants.find(pl=>pl.id===id);if(!p||!p.logs)return;
+  p.logs.splice(idx,1);saveDB();
+  const el=document.getElementById('les-'+id);
+  if(el)el.innerHTML=p.logs.map((l,i)=>`<div class="le"><div class="lt">${l.text}</div><div class="ld">${l.date}</div><button class="ldl" onclick="delLog(${id},${i})">✕</button></div>`).join('');
+}
+
+function openMovePlant(id){
+  const p=db.plants.find(pl=>pl.id===id);if(!p)return;
+  document.getElementById('mv-sub').textContent=`Moving: ${p.name}`;
+  document.getElementById('mv-list').innerHTML=db.beds.filter(b=>b.gardenId===p.gardenId).map(b=>`<button class="mvo ${b.id===p.bedId?'cur':''}" onclick="movePlant(${id},'${b.id}')">${b.name}${b.id===p.bedId?' (current)':''}</button>`).join('');
+  document.getElementById('m-mv').classList.add('op');
+}
+function movePlant(id,bedId){const p=db.plants.find(pl=>pl.id===id);if(p){p.bedId=bedId;saveDB();}closeM('m-mv');closePlant();renderAll();}
+
+function openAddPlant(bedId){
+  const gs=document.getElementById('i-pg');
+  gs.innerHTML=db.gardens.map(g=>`<option value="${g.id}" ${g.id===ag?'selected':''}>${g.name}</option>`).join('');
+  refreshBeds(bedId);gs.onchange=()=>refreshBeds();
+  document.getElementById('i-pn').value='';
+  document.getElementById('ap-st').style.display='none';
+  document.getElementById('ap-btn').disabled=false;document.getElementById('ap-btn').textContent='Look up care details';
+  document.getElementById('m-ap').classList.add('op');
+}
+function refreshBeds(sel){
+  const gId=document.getElementById('i-pg').value;
+  const bs=db.beds.filter(b=>b.gardenId===gId);
+  document.getElementById('i-pb').innerHTML=bs.map(b=>`<option value="${b.id}" ${b.id===sel?'selected':''}>${b.name}</option>`).join('');
+  if(!bs.length)document.getElementById('i-pb').innerHTML='<option value="">No beds yet</option>';
+}
+async function submitAddPlant(){
+  const btn=document.getElementById('ap-btn'),st=document.getElementById('ap-st');
+  const name=document.getElementById('i-pn').value.trim();
+  const gId=document.getElementById('i-pg').value,bedId=document.getElementById('i-pb').value,stage=document.getElementById('i-ps').value;
+  if(!name){document.getElementById('i-pn').focus();return;}
+  btn.disabled=true;btn.innerHTML='<span class="sp"></span>Looking up...';st.style.display='block';st.textContent='Fetching care details...';
+  try{
+    const t=await callClaude(`UK gardening expert. Care details for "${name}" as JSON only — no markdown. Keys: name, latin, light, soil, water, prune (UK-timed), feed, tags (array: ["sun"] or ["part"] or ["shade"]), warning (string or null). Concise.`);
+    const plant=JSON.parse(t);
+    plant.id=nextId();plant.gardenId=gId;plant.bedId=bedId;plant.stage=stage;plant.logs=[];
+    db.plants.push(plant);saveDB();closeM('m-ap');renderAll();setTimeout(()=>openPlant(plant.id),300);
+  }catch(e){st.textContent=e.message||'Could not fetch — check connection.';btn.disabled=false;btn.textContent='Try again';}
+}
+
+function openAddBed(gId){
+  const sel=document.getElementById('i-bg');
+  sel.innerHTML=db.gardens.map(g=>`<option value="${g.id}" ${g.id===(gId||ag)?'selected':''}>${g.name}</option>`).join('');
+  document.getElementById('i-bn').value='';document.getElementById('m-ab').classList.add('op');
+}
+function submitAddBed(){
+  const name=document.getElementById('i-bn').value.trim(),gId=document.getElementById('i-bg').value;
+  if(!name){document.getElementById('i-bn').focus();return;}
+  db.beds.push({id:name.toLowerCase().replace(/\s+/g,'-')+'-'+Date.now(),gardenId:gId,name});
+  saveDB();closeM('m-ab');renderAll();
+}
+
+function openAddGarden(){document.getElementById('i-gn').value='';document.getElementById('m-ag').classList.add('op');}
+function submitAddGarden(){
+  const name=document.getElementById('i-gn').value.trim();if(!name){document.getElementById('i-gn').focus();return;}
+  const id=name.toLowerCase().replace(/\s+/g,'-')+'-'+Date.now();
+  db.gardens.push({id,name});saveDB();ag=id;closeM('m-ag');renderAll();
+}
+
+function switchG(id){ag=id;ab=null;av='garden';sq='';renderAll();}
+function openBed(id){ab=id;sq='';renderMain();}
+function closeBed(){ab=null;renderMain();}
+function showView(v){av=v;ab=null;renderAll();}
+function handleSearch(v){sq=v;const el=document.querySelector('.scl');if(el)el.style.display=v?'block':'none';renderMain();}
+function clearSearch(){sq='';renderMain();}
+function closeM(id){document.getElementById(id).classList.remove('op');}
+function renameBed(id){const b=db.beds.find(b=>b.id===id);if(!b)return;const n=prompt('Rename bed:',b.name);if(n&&n.trim()){b.name=n.trim();saveDB();renderAll();}}
+function editPlantName(id){const p=db.plants.find(pl=>pl.id===id);if(!p)return;const n=prompt('Rename plant:',p.name);if(n&&n.trim()){p.name=n.trim();saveDB();closePlant();renderAll();}}
+function deletePlant(id){if(!confirm('Remove this plant?'))return;db.plants=db.plants.filter(p=>p.id!==id);saveDB();closePlant();renderAll();}
+
+loadDB();updateKeyBtn();renderAll();
+fetchWeather().then(()=>{renderMain();renderSidebar();});
+if(!getKey())setTimeout(openApiKeyModal,1000);
+</script>
+</body>
+</html>
