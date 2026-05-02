@@ -346,14 +346,15 @@ const CAL={
   20:{7:'Light shaping trim only — late summer',8:'Light trim if needed'},
   21:{3:'Feed with balanced fertiliser',5:'Prune after flowering — wear thick gloves',6:'Prune if not done in May'},
   22:{3:'Feed — use ericaceous fertiliser if soil is alkaline'},
-  23:{3:'Feed with slow-release ericaceous fertiliser',4:'Protect from late frost; feed now',5:'Liquid feed monthly',6:'Liquid feed',7:'Liquid feed',8:'Liquid feed',10:'Reduce watering as dormancy approaches',11:'Stop feeding; check pot drainage for winter'}
+  23:{3:'Feed with slow-release ericaceous fertiliser',4:'Protect from late frost; feed now',5:'Liquid feed monthly',6:'Liquid feed',7:'Liquid feed',8:'Liquid feed',10:'Reduce watering as dormancy approaches',11:'Stop feeding; check pot drainage for winter'},
+  24:{3:'Feed with general balanced fertiliser',8:'Trim to shape with sharp secateurs — wear gloves',9:'Trim if not done in August'}
 };
 
-const FROST_S=[9,10,17,22,23], DROUGHT_S=[4,5,6,11,12,23];
+const FROST_S=[9,10,17,22,23,24], DROUGHT_S=[4,5,6,11,12,23];
 
 const DEFAULT={
   gardens:[{id:'front',name:'Front garden'},{id:'back',name:'Back garden'}],
-  beds:[{id:'path-bed',gardenId:'front',name:'Path Bed'},{id:'bay-bed',gardenId:'front',name:'Bay Bed'},{id:'drive-bed',gardenId:'front',name:'Drive Bed'},{id:'pots',gardenId:'back',name:'Pots'}],
+  beds:[{id:'path-bed',gardenId:'front',name:'Path Bed'},{id:'bay-bed',gardenId:'front',name:'Bay Bed'},{id:'drive-bed',gardenId:'front',name:'Drive Bed'},{id:'pots',gardenId:'back',name:'Pots'},{id:'trees',gardenId:'back',name:'Trees'}],
   plants:[
     {id:1,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Weigela',latin:'Weigela florida',light:'Full sun to partial shade',soil:'Moist, well-drained, moderately fertile.',water:'Drought-tolerant once established — water in prolonged dry spells.',prune:'Prune after flowering (June–July). Cut a third of older stems to base. Never prune in spring.',feed:'Balanced fertiliser March–April.',tags:['part'],warning:null,logs:[]},
     {id:2,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Flowering Quince',latin:'Chaenomeles speciosa',light:'Full sun to partial shade',soil:'Well-drained, moderately fertile. Tolerates clay.',water:'Drought-tolerant once established.',prune:'Prune after flowering (May–June). Shorten flowered shoots to 2–3 leaves.',feed:'Balanced fertiliser in spring.',tags:['sun'],warning:null,logs:[]},
@@ -377,6 +378,7 @@ const DEFAULT={
     {id:20,gardenId:'front',bedId:'drive-bed',stage:'mature',name:'Conifer (large)',latin:'Cupressus macrocarpa',light:'Full sun to partial shade',soil:'Well-drained, moderately fertile. Tolerates clay and chalk.',water:'Water regularly in first 2 years. Established self-sufficient.',prune:'Minimal — remove dead branches at any time. Never cut into old brown wood. Shape in late summer only.',feed:'Not usually needed once established.',tags:['part'],warning:'Can dominate through root competition and shade. Monitor spread annually.',logs:[]},
     {id:21,gardenId:'front',bedId:'path-bed',stage:'mature',name:'Berberis (lime green)',latin:"Berberis thunbergii 'Aurea'",light:'Full sun — colour fades in shade',soil:'Well-drained, moderately fertile. Tolerates clay.',water:'Drought-tolerant once established.',prune:'Prune after flowering (May–June). Wear thick gloves — very thorny.',feed:'General balanced fertiliser in spring.',tags:['sun'],warning:'Very thorny — wear thick gloves for all pruning.',logs:[]},
     {id:22,gardenId:'front',bedId:'bay-bed',stage:'mature',name:'Unknown shrub',latin:'Loropetalum chinense (unconfirmed)',light:'Full sun to partial shade',soil:'Moist, well-drained, humus-rich. Slightly acidic.',water:'Keep moist in dry spells.',prune:'Prune lightly after flowering in spring. Remove dead/crossing stems.',feed:'Ericaceous fertiliser in spring.',tags:['part'],warning:'Identity unconfirmed — update once the plant flowers.',logs:[],unconfirmed:true},
+    {id:24,gardenId:'back',bedId:'trees',stage:'newly-planted',name:'Variegated Holly',latin:"Ilex aquifolium 'Argentea Marginata'",light:'Full sun to partial shade — variegation best in sun',soil:'Moist, well-drained, moderately fertile. Tolerates clay.',water:'Water regularly in first 2 years. Established plants are drought-tolerant.',prune:'Trim to shape in late summer (August–September). Avoid pruning in spring — risk of frost damage to new growth.',feed:'General balanced fertiliser in spring.',tags:['part'],warning:'Berries and leaves are toxic if ingested. Wear gloves when pruning — leaves are very spiky.',logs:[]},
     {id:23,gardenId:'back',bedId:'pots',stage:'newly-planted',name:"Acer 'Beni Maiko'",latin:"Acer palmatum 'Beni Maiko'",light:'Partial shade — morning sun, afternoon shelter. Dappled shade ideal.',soil:'Moist, well-drained, humus-rich. Slightly acidic (pH 5.5–6.5). Ericaceous compost in pots.',water:'Keep consistently moist. Pots dry out quickly — check daily in hot weather. Never let rootball dry completely.',prune:'Minimal. Remove dead/crossing branches in late autumn or winter only. Never prune in spring — causes bleeding.',feed:'Slow-release ericaceous fertiliser in spring. Liquid feed monthly May–August.',tags:['part'],warning:'Leaf scorch risk — avoid exposed positions, hot afternoon sun, and dry roots. New spring foliage is frost-sensitive.',logs:[]}
   ]
 };
