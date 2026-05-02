@@ -387,7 +387,13 @@ let db={gardens:[],beds:[],plants:[]};
 let ag='front', ab=null, av='garden', apl=null, sq='', wx=null;
 const ic={}, pc={};
 
-function loadDB(){try{const s=localStorage.getItem(SK);if(s){db=JSON.parse(s);return;}}catch(e){}db=JSON.parse(JSON.stringify(DEFAULT));saveDB();}
+function loadDB(){
+  try{const s=localStorage.getItem(SK);if(s){db=JSON.parse(s);}}catch(e){}
+  if(!db.gardens||!db.gardens.length)db=JSON.parse(JSON.stringify(DEFAULT));
+  if(!db.beds.find(b=>b.id==='trees')){db.beds.push({id:'trees',gardenId:'back',name:'Trees'});}
+  if(!db.plants.find(p=>p.id===24)){db.plants.push({id:24,gardenId:'back',bedId:'trees',stage:'newly-planted',name:'Variegated Holly',latin:"Ilex aquifolium 'Argentea Marginata'",light:'Full sun to partial shade — variegation best in sun',soil:'Moist, well-drained, moderately fertile. Tolerates clay.',water:'Water regularly in first 2 years. Established plants are drought-tolerant.',prune:'Trim to shape in late summer (August–September). Avoid pruning in spring — risk of frost damage to new growth.',feed:'General balanced fertiliser in spring.',tags:['part'],warning:'Berries and leaves are toxic if ingested. Wear gloves when pruning — leaves are very spiky.',logs:[]});}
+  saveDB();
+}
 function saveDB(){try{localStorage.setItem(SK,JSON.stringify(db));}catch(e){}}
 function nextId(){const ids=db.plants.map(p=>p.id);return ids.length?Math.max(...ids)+1:1;}
 
@@ -681,7 +687,7 @@ function renderBedView(el){
   }).join('')+`<div class="apc" onclick="openAddPlant('${ab}')"><div class="ai">+</div><div>Add plant</div></div>`;
 
   el.innerHTML=`<div class="bc"><button class="bcb" onclick="closeBed()">${db.gardens.find(g=>g.id===ag)?.name||'Garden'}</button><span style="color:var(--bd)">›</span><span>${bed.name}</span></div>
-    <div class="bvh"><div class="bvt">${bed.name}</div><div class="bva"><button class="sb" onclick="renameBed('${bed.id}')">Rename</button><button class="sb" onclick="openAddPlant('${ab}')">+ Plant</button></div></div>
+    <div class="bvh"><div class="bvt">${bed.name}</div><div class="bva"><button class="sb" onclick="renameBed('${bed.id}')">Rename</button><button class="sb" style="color:var(--rs);border-color:var(--rs)" onclick="deleteBed('${bed.id}')">Delete</button><button class="sb" onclick="openAddPlant('${ab}')">+ Plant</button></div></div>
     <div class="sw"><input class="si2" placeholder="Search plants..." value="${sq}" oninput="handleSearch(this.value)" /><button class="scl" style="${sq?'display:block':''}" onclick="clearSearch()">✕</button></div>
     <div class="pg">${pcards}</div>
     <div class="pp" id="pp-${ab}">
@@ -880,6 +886,15 @@ function handleSearch(v){sq=v;const el=document.querySelector('.scl');if(el)el.s
 function clearSearch(){sq='';renderMain();}
 function closeM(id){document.getElementById(id).classList.remove('op');}
 function renameBed(id){const b=db.beds.find(b=>b.id===id);if(!b)return;const n=prompt('Rename bed:',b.name);if(n&&n.trim()){b.name=n.trim();saveDB();renderAll();}}
+function deleteBed(id){
+  const b=db.beds.find(b=>b.id===id);if(!b)return;
+  const count=db.plants.filter(p=>p.bedId===id).length;
+  const msg=count>0?`"${b.name}" has ${count} plant${count!==1?'s':''} in it. Deleting the bed will also remove all its plants. Are you sure?`:`Delete bed "${b.name}"?`;
+  if(!confirm(msg))return;
+  db.plants=db.plants.filter(p=>p.bedId!==id);
+  db.beds=db.beds.filter(b=>b.id!==id);
+  saveDB();ab=null;renderAll();
+}
 function editPlantName(id){const p=db.plants.find(pl=>pl.id===id);if(!p)return;const n=prompt('Rename plant:',p.name);if(n&&n.trim()){p.name=n.trim();saveDB();closePlant();renderAll();}}
 function deletePlant(id){if(!confirm('Remove this plant?'))return;db.plants=db.plants.filter(p=>p.id!==id);saveDB();closePlant();renderAll();}
 
