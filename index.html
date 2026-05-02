@@ -384,7 +384,7 @@ const DEFAULT={
 };
 
 let db={gardens:[],beds:[],plants:[]};
-let ag='front', ab=null, av='garden', apl=null, sq='', wx=null;
+let ag='front', ab=null, av='today', apl=null, sq='', wx=null;
 const ic={}, pc={};
 
 function loadDB(){
@@ -457,11 +457,20 @@ function clearAllChecks(){
 function renderSidebar(){
   const el=document.getElementById('sidebar');
   if(!el)return;
+
+  // On Overview: show summary widgets instead of task list
+  if(av==='today'){
+    renderOverviewSidebar(el);
+    return;
+  }
+
+  // On other views: show combined tasks for current garden
   const tasks=getTasks(ag,NI);
   const done=tasks.filter(t=>isChecked(ag,t.plantId)).length;
   const fabLabel=document.getElementById('fab-label');
-  const remaining=tasks.length-done;
-  if(fabLabel)fabLabel.textContent=remaining>0?`Tasks (${remaining})`:'Tasks ✓';
+  const allTasks=db.gardens.flatMap(g=>getTasks(g.id,NI));
+  const allRemaining=allTasks.length-db.gardens.reduce((acc,g)=>acc+getTasks(g.id,NI).filter(t=>isChecked(g.id,t.plantId)).length,0);
+  if(fabLabel)fabLabel.textContent=allRemaining>0?`Tasks (${allRemaining})`:'Tasks ✓';
 
   if(!tasks.length){
     el.innerHTML=`<div class="sb-card"><div class="sb-head"><div class="sb-title">${NM}</div><span class="sb-meta">All done</span></div><div class="sb-empty">Nothing urgent this month 🌿</div></div>`;
@@ -469,7 +478,6 @@ function renderSidebar(){
     return;
   }
 
-  // Sort: undone first, done at bottom
   const sorted=[...tasks].sort((a,b)=>{const ac=isChecked(ag,a.plantId)?1:0,bc=isChecked(ag,b.plantId)?1:0;return ac-bc;});
   const rows=sorted.map(t=>{
     const ck=isChecked(ag,t.plantId);
@@ -494,6 +502,76 @@ function renderSidebar(){
   </div>`;
 
   renderMobTasksBody(sorted);
+}
+
+function renderOverviewSidebar(el){
+  const totalPlants=db.plants.length;
+  const frontPlants=db.plants.filter(p=>p.gardenId==='front').length;
+  const backPlants=db.plants.filter(p=>p.gardenId==='back').length;
+  const newlyPlanted=db.plants.filter(p=>p.stage==='newly-planted').length;
+  const allTasks=db.gardens.flatMap(g=>getTasks(g.id,NI));
+  const totalDone=db.gardens.reduce((acc,g)=>acc+getTasks(g.id,NI).filter(t=>isChecked(g.id,t.plantId)).length,0);
+
+  // Weather widget
+  let weatherCard='';
+  if(wx){
+    const temp=wx.minTemp;
+    const icon=wx.isFrost?'❄️':wx.isDrought?'☀️':'🌤';
+    const label=wx.isFrost?'Frost risk':wx.isDrought?'Dry spell':'Mild';
+    const desc=wx.desc||`Min ${temp}°C forecast`;
+    weatherCard=`<div class="sb-card" style="margin-bottom:10px">
+      <div class="sb-head"><div class="sb-title">Weather</div><span class="sb-meta">3-day</span></div>
+      <div style="padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <div style="font-size:28px;line-height:1">${icon}</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:2px">${label}</div>
+          <div style="font-size:11px;color:var(--tm);line-height:1.4">${desc}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Stats widget
+  const statsCard=`<div class="sb-card" style="margin-bottom:10px">
+    <div class="sb-head"><div class="sb-title">Garden stats</div></div>
+    <div style="padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="background:var(--gp);border-radius:8px;padding:8px 10px">
+        <div style="font-size:20px;font-weight:500;color:var(--gm)">${totalPlants}</div>
+        <div style="font-size:11px;color:var(--ts)">Total plants</div>
+      </div>
+      <div style="background:var(--gp);border-radius:8px;padding:8px 10px">
+        <div style="font-size:20px;font-weight:500;color:var(--gm)">${allTasks.length}</div>
+        <div style="font-size:11px;color:var(--ts)">${NM} tasks</div>
+      </div>
+      <div style="background:var(--gp);border-radius:8px;padding:8px 10px">
+        <div style="font-size:20px;font-weight:500;color:var(--gm)">${frontPlants}</div>
+        <div style="font-size:11px;color:var(--ts)">Front garden</div>
+      </div>
+      <div style="background:var(--gp);border-radius:8px;padding:8px 10px">
+        <div style="font-size:20px;font-weight:500;color:var(--gm)">${backPlants}</div>
+        <div style="font-size:11px;color:var(--ts)">Back garden</div>
+      </div>
+    </div>
+    ${newlyPlanted>0?`<div style="padding:0 14px 10px;font-size:11px;color:var(--am)">🌱 ${newlyPlanted} newly planted — keep watering</div>`:''}
+  </div>`;
+
+  // Upcoming months widget (next 2 months)
+  const upcomingMonths=[];
+  for(let offset=1;offset<=2;offset++){
+    const mi=(NI+offset)%12;
+    const mTasks=db.gardens.flatMap(g=>getTasks(g.id,mi));
+    if(mTasks.length) upcomingMonths.push({name:MONTHS[mi],count:mTasks.length});
+  }
+  const upcomingCard=upcomingMonths.length?`<div class="sb-card">
+    <div class="sb-head"><div class="sb-title">Coming up</div></div>
+    <div class="sb-body">
+      ${upcomingMonths.map(m=>`<div class="sb-task" style="border-bottom:1px solid var(--bl);padding:9px 14px">
+        <div class="sb-info"><div class="sb-plant">${m.name}</div><div class="sb-action">${m.count} task${m.count!==1?'s':''} across all gardens</div></div>
+      </div>`).join('')}
+    </div>
+  </div>`:'';
+
+  el.innerHTML=weatherCard+statsCard+upcomingCard;
 }
 
 function renderMobTasksBody(tasks){
@@ -612,17 +690,73 @@ async function fetchPlantPairing(p){
   try{const t=await callClaude(prompt,400);const s=JSON.parse(t);pc[key]=s;return s;}catch(e){return null;}
 }
 
+function renderToday(el){
+  let wHTML='';
+  if(wx?.desc){
+    wHTML=`<div class="wbar ${wx.isFrost?'frost':'drought'}"><span class="wi">${wx.isFrost?'❄️':'☀️'}</span><div class="wt"><strong>${wx.isFrost?'Frost alert':'Dry spell'}:</strong> ${wx.desc}</div></div>`;
+  }
+
+  const gardens=db.gardens;
+  let hasAnyTask=false;
+
+  const gardenSections=gardens.map(g=>{
+    const tasks=getTasks(g.id,NI);
+    if(!tasks.length)return'';
+    hasAnyTask=true;
+    const sorted=[...tasks].sort((a,b)=>{const ac=isChecked(g.id,a.plantId)?1:0,bc=isChecked(g.id,b.plantId)?1:0;return ac-bc;});
+    const rows=sorted.map(t=>{
+      const ck=isChecked(g.id,t.plantId);
+      const tp=aType(t.action);
+      return `<div class="sb-task ${ck?'done':''}" style="padding:10px 0;border-bottom:1px solid var(--bl)">
+        <div class="sb-cb ${ck?'ck':''}" onclick="toggleCheck('${g.id}',${t.plantId});renderToday(document.getElementById('main'))"></div>
+        <div class="sb-dot ${dotCls(tp)}"></div>
+        <div class="sb-info">
+          <div class="sb-plant" style="white-space:normal">${t.plant.name}</div>
+          <div class="sb-action">${t.action}</div>
+        </div>
+      </div>`;
+    }).join('');
+    const done=tasks.filter(t=>isChecked(g.id,t.plantId)).length;
+    return `<div style="margin-bottom:1.4rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+        <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:400">${g.name}</div>
+        <span style="font-size:12px;color:var(--tm)">${done}/${tasks.length} done</span>
+      </div>
+      <div style="background:var(--wh);border:1px solid var(--bl);border-radius:var(--rl);overflow:hidden">
+        <div style="padding:0 14px">${rows}</div>
+        ${done>0?`<div style="padding:8px 14px;border-top:1px solid var(--bl);display:flex;justify-content:flex-end"><button class="sb-clr" onclick="clearGardenChecks('${g.id}');renderToday(document.getElementById('main'))">Clear done</button></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const emptyHTML=`<div class="emp"><div class="empi">🌿</div><div class="empt">Nothing to do in ${NM}</div><div style="font-size:13px;color:var(--tm)">Enjoy your garden!</div></div>`;
+
+  el.innerHTML=wHTML+`<div style="margin-bottom:1.1rem"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin-bottom:3px">Overview</div><div style="font-size:13px;color:var(--tm)">${NM} tasks across all gardens</div></div>`+(hasAnyTask?gardenSections:emptyHTML);
+}
+
+function clearGardenChecks(gardenId){
+  const keys=Object.keys(taskChecks).filter(k=>k.startsWith(gardenId+':'));
+  keys.forEach(k=>delete taskChecks[k]);
+  taskChecks._month=NI;
+  saveTaskChecks();
+  renderSidebar();
+}
+
 function renderAll(){renderTabs();renderMain();renderSidebar();}
 function renderTabs(){
   const el=document.getElementById('gtabs');
-  el.innerHTML=db.gardens.map(g=>{
+  const todayCount=db.gardens.reduce((acc,g)=>acc+getTasks(g.id,NI).length,0);
+  const todayTab=`<button class="gt ${av==='today'?'act':''}" onclick="showView('today')">Overview<span class="gtc">${todayCount||''}</span></button>`;
+  const gardenTabs=db.gardens.map(g=>{
     const c=db.plants.filter(p=>p.gardenId===g.id).length;
     return `<button class="gt ${g.id===ag&&av==='garden'?'act':''}" onclick="switchG('${g.id}')">${g.name}<span class="gtc">${c}</span></button>`;
-  }).join('')+`<button class="gta" onclick="openAddGarden()" title="Add garden">+</button>`;
+  }).join('');
+  el.innerHTML=todayTab+gardenTabs+`<button class="gta" onclick="openAddGarden()" title="Add garden">+</button>`;
 }
 
 function renderMain(){
   const el=document.getElementById('main');
+  if(av==='today'){renderToday(el);return;}
   if(av==='calendar'){renderCal(el);return;}
   if(ab){renderBedView(el);return;}
   renderGardenView(el);
@@ -711,18 +845,17 @@ async function loadBedPairing(bedId,force){
 
 function renderCal(el){
   const mHTML=MONTHS.map((m,i)=>{
-    const tasks=getTasks(ag,i);
+    const tasks=db.gardens.flatMap(g=>getTasks(g.id,i).map(t=>({...t,gardenName:g.name})));
     const isCur=i===NI;
     const dots=tasks.slice(0,6).map(t=>`<div class="cdot ${aType(t.action)==='feed'?'am':''}"></div>`).join('');
-    const rows=tasks.map(t=>`<div class="cti"><span class="ctp">${t.plant.name}</span><span>${t.action}</span></div>`).join('');
+    const rows=tasks.map(t=>`<div class="cti"><span class="ctp">${t.plant.name}</span><span style="flex:1">${t.action}</span><span style="font-size:10px;color:var(--tm);white-space:nowrap;margin-left:6px">${t.gardenName}</span></div>`).join('');
     return `<div class="cm ${isCur?'cur':''} ${isCur?'op':''}" onclick="this.classList.toggle('op')">
       <div class="cmh"><div class="cmn">${m}</div><div class="cmc">${tasks.length||''}</div></div>
       ${tasks.length?`<div class="cbd">${dots}</div>`:''}
       <div class="cmt">${rows||`<div class="cem">Nothing to do</div>`}</div>
     </div>`;
   }).join('');
-  el.innerHTML=`<div class="bc"><button class="bcb" onclick="showView('garden')">← Back</button></div>
-    <div style="margin-bottom:1rem"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin-bottom:3px">Year planner</div><div style="font-size:13px;color:var(--tm)">${db.gardens.find(g=>g.id===ag)?.name} — tap any month to expand</div></div>
+  el.innerHTML=`<div style="margin-bottom:1rem"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:400;margin-bottom:3px">Year planner</div><div style="font-size:13px;color:var(--tm)">All gardens — tap any month to expand</div></div>
     <div class="cg">${mHTML}</div>`;
 }
 
